@@ -147,8 +147,6 @@ UPROGS=\
 	$U/_find\
 	$U/_run\
 	$U/_pingpong\
-	$U/_run\
-	$U/_pingpong\
 	$U/_stressfs\
 	$U/_usertests\
 	$U/_grind\
