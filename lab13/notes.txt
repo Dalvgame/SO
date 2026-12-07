@@ -1,0 +1,13 @@
+Lab 13 - semaphores in xv6: answers
+
+1. Why do the letters mix without the lock?
+   mix writes every letter with a separate write() system call, so one line of 30 letters costs 31 system calls (the newline too). The two processes run at the same time on different CPUs (make qemu uses 3), and each write() of one process can happen between two write() calls of the other, so the letters A and b alternate in a random way.
+
+2. Which two lines make one line a critical section?
+   `if (uselock) sem_down(3);` before the loop that writes the letters, and `if (uselock) sem_up(3);` after it. Between them only one process can be, because semaphore 3 starts at 1 and works as a lock.
+
+3. Why "while (s->value == 0)" and not "if"?
+   sem_up wakes up everybody who sleeps on the semaphore, but it added only one unit. The woken processes all want it: the first one takes it, and the others find the value 0 again and must go back to sleep. The test must be repeated after every wakeup (this is also why kill() has to be checked inside the loop).
+
+4. What goes wrong if sem_down slept holding the spinlock?
+   The spinlock would stay locked while the process sleeps. sem_up of another process needs that same spinlock, so it would spin forever and never reach wakeup(): the sleeping process is never woken up (deadlock), and the CPU that spins is blocked too. A spinlock must never be held across sleep (xv6 would panic).
